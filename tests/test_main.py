@@ -8,21 +8,21 @@ import main
 
 class NabzNewsTests(unittest.TestCase):
     def test_parse_feed_extracts_title_and_link(self):
-        xml = b'''<?xml version="1.0"?>
+        xml = '''<?xml version="1.0"?>
         <rss version="2.0"><channel><title>Test</title>
         <item><title><![CDATA[خبر <b>مهم</b>]]></title>
         <guid>story-1</guid><link>https://example.com/news/1</link>
         <pubDate>Tue, 09 Dec 2026 10:00:00 GMT</pubDate></item>
-        </channel></rss>'''
+        </channel></rss>'''.encode("utf-8")
         items = main.parse_feed("آزمایشی", xml)
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0].title, "خبر مهم")
         self.assertEqual(items[0].link, "https://example.com/news/1")
 
     def test_invalid_links_are_skipped(self):
-        xml = b'''<rss version="2.0"><channel>
+        xml = '''<rss version="2.0"><channel>
         <item><title>خبر بدون لینک</title><link>javascript:alert(1)</link></item>
-        </channel></rss>'''
+        </channel></rss>'''.encode("utf-8")
         self.assertEqual(main.parse_feed("آزمایشی", xml), [])
 
     def test_first_run_only_creates_baseline(self):
