@@ -1,38 +1,55 @@
 # ربات تلگرام نبض نیوز
 
-این پروژه خبرهای جدید را از RSS می‌خواند و در کانال `@NabzNews024` منتشر می‌کند. اجرای زمان‌بندی‌شده با GitHub Actions هر ۵ دقیقه تنظیم شده است؛ زمان‌بندی GitHub ممکن است با تأخیر اجرا شود.
+ربات خبرهای تازه را از RSS شش منبع خبری دریافت می‌کند و در کانال @NabzNews024 منتشر می‌کند. GitHub Actions هر ۵ دقیقه یک‌بار آن را اجرا می‌کند؛ زمان‌بندی GitHub ممکن است با تأخیر انجام شود.
+
+## منابع پیش‌فرض
+
+| منبع | نشانی RSS |
+|---|---|
+| ایرنا | https://www.irna.ir/rss |
+| باشگاه خبرنگاران جوان | https://www.yjc.ir/fa/rss/allnews |
+| تابناک | https://www.tabnak.ir/fa/rss/allnews |
+| ایسنا | https://www.isna.ir/rss |
+| مهر | https://www.mehrnews.com/rss |
+| خبرآنلاین | https://www.khabaronline.ir/rss |
 
 ## فایل‌ها
 
-- `main.py` کد اصلی ربات
-- `requirements.txt` کتابخانه‌های موردنیاز
-- `.github/workflows/news.yml` اجرای خودکار GitHub Actions
-- `data/nabz_news.db` حافظهٔ ضدتکرار خبرها؛ این فایل باید در مخزن باقی بماند
-- `.env.example` نمونهٔ تنظیمات محلی؛ توکن واقعی را اینجا قرار نده
+- main.py: دریافت RSS، حذف تکراری‌ها و ارسال تلگرام
+- requirements.txt: وابستگی‌های Python
+- .github/workflows/news.yml: اجرای خودکار هر ۵ دقیقه
+- .github/workflows/tests.yml: اجرای تست‌ها هنگام تغییر کد
+- data/nabz_news.db: پایگاه داده ضدتکرار؛ پس از اجرا در مخزن ذخیره می‌شود
+- .env.example: نمونه تنظیمات محلی
+- tests/test_main.py: تست‌های آفلاین
 
-## راه‌اندازی در GitHub
+## تنظیم GitHub
 
-1. محتویات این پروژه را در ریشهٔ مخزن بارگذاری کن. پوشهٔ `.github/workflows` باید با همین مسیر حفظ شود.
-2. در **Settings → Secrets and variables → Actions → New repository secret**، یک Secret با نام `BOT_TOKEN` بساز و توکن BotFather را در همان‌جا وارد کن؛ آن را در چت یا کد قرار نده.
-3. در بخش **Variables** یک Variable با نام `CHANNEL_ID` و مقدار `@NabzNews024` بساز.
-4. در **Settings → Actions → General → Workflow permissions** گزینهٔ **Read and write permissions** را فعال و ذخیره کن.
-5. از بخش **Actions → Nabz News Bot → Run workflow** یک بار اجرای دستی را شروع کن.
+1. ربات را در کانال @NabzNews024 ادمین کن و اجازه ارسال پیام بده.
+2. به Settings → Secrets and variables → Actions → New repository secret برو.
+3. یک Secret با نام BOT_TOKEN بساز و توکن BotFather را در آن قرار بده. توکن را داخل کد یا چت منتشر نکن.
+4. در Settings → Actions → General → Workflow permissions گزینه Read and write permissions را فعال و ذخیره کن.
+5. از تب Actions، گردش‌کار Nabz News Bot را انتخاب و Run workflow را اجرا کن.
 
-## رفتار اجرای اول
+متغیر CHANNEL_ID اختیاری است؛ اگر آن را نسازی، مقدار پیش‌فرض @NabzNews024 استفاده می‌شود.
 
-اولین اجرای موفق، خبرهای فعلی RSS را فقط در پایگاه داده ثبت می‌کند و آن‌ها را به کانال نمی‌فرستد؛ بنابراین کانال با خبرهای قدیمی پر نمی‌شود. از اجراهای بعدی، فقط خبرهای تازه ارسال می‌شوند.
+## رفتار اجرای اول و ضدتکرار
 
-پس از هر اجرا، GitHub Actions فایل `data/nabz_news.db` را در مخزن ذخیره می‌کند تا اجرای بعدی خبرهای تکراری نفرستد. این فایل را حذف نکن.
+اولین باری که هر منبع با موفقیت خوانده شود، خبرهای فعلی آن فقط در پایگاه داده ثبت می‌شوند و به کانال ارسال نمی‌شوند. از اجرای بعدی فقط خبرهای جدید منتشر می‌شوند. اگر منبعی موقتاً قطع باشد، وضعیت آن منبع تغییر نمی‌کند و بعداً دوباره بررسی می‌شود.
 
-## منابع و تنظیمات
+برای هر منبع در هر اجرا حداکثر ۵ خبر تازه در یک پیام گروهی ارسال می‌شود. شناسه خبرها فقط پس از تأیید موفقیت تلگرام ثبت می‌شود. فایل data/nabz_news.db را حذف نکن؛ حافظه ضدتکرار ربات است.
 
-منبع پیش‌فرض فقط RSS ایرنا است: `https://www.irna.ir/rss`.
+## اجرای تست‌ها
 
-در صورت نیاز می‌توانی متغیر `RSS_FEEDS` را در Variables اضافه کنی. برای چند فید، آدرس‌ها را با کاما جدا کن. تعداد ارسال در هر اجرا روی ۵ خبر تنظیم شده است (`MAX_PER_RUN`).
+    python -m pip install -r requirements.txt
+    python -m unittest discover -s tests -v
 
-## نکته‌های مهم
+تست‌ها آفلاین هستند و پیام واقعی به تلگرام نمی‌فرستند. موفقیت تست آفلاین به‌تنهایی دسترسی زنده به RSS یا توکن تلگرام را تضمین نمی‌کند.
 
-- ربات باید در کانال ادمین باشد و اجازهٔ ارسال پیام داشته باشد.
-- توکن فقط در GitHub Secret با نام `BOT_TOKEN` نگهداری شود.
-- زمان‌بندی پنج‌دقیقه‌ای تضمین‌شده و دقیق نیست؛ GitHub ممکن است اجرا را عقب بیندازد.
-- تست‌های آفلاین: `python -m unittest discover -s tests -v`
+## تنظیم فیدهای دلخواه
+
+متغیر RSS_FEEDS اختیاری است و قالب آن Name|URL,Name|URL است. نمونه:
+
+    RSS_FEEDS=ایرنا|https://www.irna.ir/rss,ایسنا|https://www.isna.ir/rss
+
+توکن فقط باید در GitHub Secret با نام BOT_TOKEN باشد.
