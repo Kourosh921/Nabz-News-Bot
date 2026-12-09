@@ -48,7 +48,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/nabz_news.db
+          if [ -f data/nabz_news.db ]; then
+            git add data/nabz_news.db
+          else
+            echo "Database was not created; nothing to persist."
+            exit 0
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "Update Nabz News deduplication database"
             git push
