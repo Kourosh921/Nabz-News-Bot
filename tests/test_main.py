@@ -62,5 +62,30 @@ class NabzNewsTests(unittest.TestCase):
             main.send_telegram("123:token", "@NabzNews024", "test")
 
 
+    @patch("main.send_telegram")
+    @patch("main.fetch_feed")
+    def test_first_run_suppresses_old_news_and_next_run_sends_only_new(self, mocked_fetch, mocked_send):
+        old = main.NewsItem("منبع", "old-id", "خبر قبلی", "https://example.com/old")
+        fresh = main.NewsItem("منبع", "new-id", "خبر تازه", "https://example.com/new")
+        mocked_fetch.return_value = [old]
+
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "state.db"
+            feeds = [("منبع", "https://example.com/rss")]
+
+            first = main.run_once("token", "@NabzNews024", db, feeds)
+            self.assertEqual(first["baseline"], 1)
+            mocked_send.assert_not_called()
+
+            mocked_fetch.return_value = [fresh, old]
+            second = main.run_once("token", "@NabzNews024", db, feeds)
+            self.assertEqual(second["sent"], 1)
+            mocked_send.assert_called_once()
+
+            third = main.run_once("token", "@NabzNews024", db, feeds)
+            self.assertEqual(third["sent"], 0)
+            mocked_send.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
