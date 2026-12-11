@@ -307,12 +307,17 @@ def process_updates(token: str, db_path: str | Path = DB_DEFAULT) -> int:
                     chat_id = int(chat["id"])
                     if command.startswith(("/start", "/help")):
                         send_message(token, chat_id, menu_text(), main_keyboard())
-                    elif command.startswith("/schools"):
-                        handle_choice(token, chat_id, "schools")
-                    elif command.startswith("/nabz"):
-                        handle_choice(token, chat_id, "nabz")
-                    elif command.startswith("/dollar"):
-                        handle_choice(token, chat_id, "dollar")
+                    elif command.startswith(("/schools", "/nabz", "/dollar")):
+                        choice = "schools" if command.startswith("/schools") else (
+                            "nabz" if command.startswith("/nabz") else "dollar")
+                        try:
+                            handle_choice(token, chat_id, choice)
+                        except Exception as exc:
+                            log.exception("Message command handler failed")
+                            send_message(token, chat_id,
+                                         "⚠️ دریافت اطلاعات ناموفق بود. لطفاً بعداً دوباره تلاش کن.\n"
+                                         f"<code>{html.escape(str(exc)[:250])}</code>",
+                                         main_keyboard())
                     else:
                         send_message(token, chat_id, "از دکمه‌های منو استفاده کن یا /start را بفرست.",
                                      main_keyboard())
