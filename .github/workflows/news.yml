@@ -9,14 +9,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: nabz-news-publisher
+  group: nabz-news-bot-poller
   cancel-in-progress: false
 
 jobs:
-  publish-news:
+  telegram-bot:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,15 +34,14 @@ jobs:
       - name: Run offline tests
         run: python -m unittest discover -s tests -v
 
-      - name: Fetch RSS feeds and publish new stories
+      - name: Process Telegram bot updates
         env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          CHANNEL_ID: ${{ vars.CHANNEL_ID || '@NabzNews024' }}
-          MAX_PER_SOURCE: "5"
+          BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
+          NEWS_CHANNEL: NabzNews024
           DB_PATH: data/nabz_news.db
         run: python main.py
 
-      - name: Persist deduplication database
+      - name: Persist Telegram update offset
         if: always()
         run: |
           git config user.name "github-actions[bot]"
@@ -55,7 +53,7 @@ jobs:
             exit 0
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "Update Nabz News deduplication database"
+            git commit -m "Save Nabz News bot update offset"
             git push
           else
             echo "No database changes to save."
