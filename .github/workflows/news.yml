@@ -36,7 +36,7 @@ jobs:
 
       - name: Process Telegram bot updates
         env:
-          BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           NEWS_CHANNEL: NabzNews024
           DB_PATH: data/nabz_news.db
         run: python main.py
